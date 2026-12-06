@@ -43,8 +43,11 @@ database() {
 }
 
 printf 'Checking backup and target volumes...\n'
-[[ -z "$(docker compose ps --status running -q db)" ]] ||
-    die "database service must be stopped and its volume empty"
+running_services=$(docker compose --profile backup ps --status running -q db backend backup) ||
+    die "unable to check running services"
+
+[[ -z "$running_services" ]] ||
+    die "db, backend and backup services must be stopped before restoring"
 docker compose build db backend
 restore_files check
 docker compose run --rm --no-deps -T --entrypoint sh db -ec '
