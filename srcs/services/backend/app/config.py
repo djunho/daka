@@ -1,5 +1,6 @@
 """Reads the environment variables coming from .env (via docker-compose env_file)."""
 from pydantic_settings import BaseSettings
+from urllib.parse import quote_plus
 
 
 class Settings(BaseSettings):
@@ -81,10 +82,11 @@ class Settings(BaseSettings):
     def database_url(self) -> str:
         """Connection string in the format SQLAlchemy expects."""
         return (
-            f"mysql+pymysql://{self.mysql_user}:{self.mysql_password}"
+            f"mysql+pymysql://{quote_plus(self.mysql_user)}:"
+            f"{quote_plus(self.mysql_password)}"
             f"@{self.db_host}:{self.db_port}/{self.mysql_database}"
         )
-
+        
     class Config:
         case_sensitive = False
 
