@@ -43,7 +43,11 @@ database() {
 }
 
 printf 'Checking backup and target volumes...\n'
-running_services=$(docker compose --profile backup ps --status running -q db backend backup) ||
+running_services=$(docker compose --profile backup ps \
+    --status running \
+    --status restarting \
+    --status paused \
+    -q db backend backup) ||
     die "unable to check running services"
 
 [[ -z "$running_services" ]] ||
