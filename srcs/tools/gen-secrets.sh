@@ -21,6 +21,12 @@ PROM_PASSWORD="$(getenv PROM_PASSWORD)"
 EXP_USER="$(getenv MYSQL_EXPORTER_USER)"
 EXP_PASSWORD="$(getenv MYSQL_EXPORTER_PASSWORD)"
 
+[[ "${EXP_USER}" =~ ^[a-zA-Z0-9_]+$ ]] || die "invalid MYSQL_EXPORTER_USER"
+[[ "${EXP_PASSWORD}" != *$'\n'* && "${EXP_PASSWORD}" != *$'\r'* ]] || die "invalid MYSQL_EXPORTER_PASSWORD"
+
+escaped_exp_password="${EXP_PASSWORD//\\/\\\\}"
+escaped_exp_password="${escaped_exp_password//\"/\\\"}"
+
 bcrypt() {
   local user="$1" pass="$2"
   if command -v htpasswd >/dev/null 2>&1; then
@@ -47,7 +53,7 @@ printf '%s' "${PROM_PASSWORD}" > "${OBS}/prometheus/scrape_password"
 cat > "${OBS}/mysqld-exporter/.my.cnf" <<CNF
 [client]
 user=${EXP_USER}
-password=${EXP_PASSWORD}
+password="${escaped_exp_password}"
 CNF
 
 chmod 644 "${OBS}/prometheus/web.yml" \

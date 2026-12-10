@@ -22,6 +22,14 @@ PREPARE exporter_auth FROM @exporter_auth;
 EXECUTE exporter_auth;
 DEALLOCATE PREPARE exporter_auth;
 
+SET @exporter_alter = CONCAT(
+    'ALTER USER ''${MYSQL_EXPORTER_USER}''@''%'' IDENTIFIED BY PASSWORD ',
+    @exporter_hash
+);
+PREPARE exporter_alter FROM @exporter_alter;
+EXECUTE exporter_alter;
+DEALLOCATE PREPARE exporter_alter;
+
 GRANT PROCESS, REPLICATION CLIENT, SELECT
   ON *.* TO '${MYSQL_EXPORTER_USER}'@'%';
 FLUSH PRIVILEGES;
