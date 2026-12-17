@@ -31,6 +31,19 @@ class OperationalErrorHandlerTestCase(unittest.IsolatedAsyncioTestCase):
             await handle_operational_error(self._request(), error)
         self.assertIs(raised.exception, error)
 
+class DatabaseURLTestCase(unittest.TestCase):
+    def test_database_url_encodes_special_credentials(self):
+        from sqlalchemy.engine import make_url
+        from app.config import Settings
+
+        s = Settings(
+            mysql_user="u:1@x",
+            mysql_password="p@ss:w/rd#1%2+3 4",
+        )
+        parsed = make_url(s.database_url)
+
+        self.assertEqual(parsed.username, "u:1@x")
+        self.assertEqual(parsed.password, "p@ss:w/rd#1%2+3 4")
 
 if __name__ == "__main__":
     unittest.main()
